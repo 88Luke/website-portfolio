@@ -259,7 +259,7 @@
 				popupLoaderText: '',
 				popupSpeed: 300,
 				popupWidth: 150,
-				selector: '.thumb > a.image',
+				selector: '.thumb:not(.gallery-project) > a.image',
 				usePopupCaption: true,
 				usePopupCloser: true,
 				usePopupDefaultStyling: false,
@@ -277,5 +277,175 @@
 				breakpoints.on('>xsmall', function() {
 					$main[0]._poptrox.windowMargin = 50;
 				});
+
+			// -------------------------------------
+			// Custom project photo galleries
+			// -------------------------------------
+
+			const projectGalleries = {
+				mysteryBox: {
+					title: "Mystery Box",
+
+					description:
+						"A mechanical and electronic design project " +
+						"featuring custom components and an interactive system.",
+					images: [
+						"images/projects/mysteryBox/mystery_box_image_1.jpeg",
+						"images/projects/mysteryBox/mystery_box_image_2.jpeg",
+						"images/projects/mysteryBox/mystery_box_image_3.jpeg",
+						"images/projects/mysteryBox/mystery_box_image_4.jpeg",
+						"images/projects/mysteryBox/mystery_box_image_5.jpeg",
+						"images/projects/mysteryBox/mystery_box_image_6.jpeg"
+					]
+				}
+			};
+
+			let currentGallery = null;
+			let currentImageIndex = 0;
+			let previousFocus = null;
+
+			const gallery = document.getElementById("project-gallery");
+			const galleryImage = document.getElementById("gallery-image");
+			const galleryTitle = document.getElementById("gallery-title");
+			const galleryDescription = document.getElementById("gallery-description");
+			const galleryVideo = document.getElementById("gallery-video");
+
+			function displayGalleryImage() {
+				const file = currentGallery.images[currentImageIndex];
+				const isVideo = /\.(mp4|webm|ogg)$/i.test(file);
+
+				// Stop and reset previous video
+				galleryVideo.pause();
+
+				if (isVideo) {
+					galleryImage.style.display = "none";
+					galleryVideo.style.display = "block";
+
+					galleryVideo.muted = true;
+					galleryVideo.src = file;
+					galleryVideo.load();
+
+					galleryVideo.play().catch(error => {
+						console.error("Video could not play:", error);
+					});
+
+				} else {
+					galleryVideo.pause();
+					galleryVideo.removeAttribute("src");
+					galleryVideo.load();
+					galleryVideo.style.display = "none";
+
+					galleryImage.style.display = "block";
+					galleryImage.src = file;
+					galleryImage.alt =
+						currentGallery.title + " - Photo " +
+						(currentImageIndex + 1);
+				}
+			}
+
+			function closeProjectGallery() {
+				gallery.classList.remove("is-open");
+				gallery.setAttribute("aria-hidden", "true");
+				document.body.style.overflow = "";
+				document.body.classList.remove("modal-active");
+				galleryVideo.pause();
+
+				if (previousFocus) previousFocus.focus();
+				currentGallery = null;
+			}
+
+			document.querySelectorAll(
+				".gallery-project > a.image"
+			).forEach(function(link) {
+
+				link.addEventListener("click", function(event) {
+					event.preventDefault();
+
+					const galleryId = link.dataset.gallery;
+					currentGallery = projectGalleries[galleryId];
+
+					if (!currentGallery || !currentGallery.images.length)
+						return;
+
+					previousFocus = link;
+					currentImageIndex = 0;
+
+					galleryTitle.textContent = currentGallery.title;
+					galleryDescription.textContent = currentGallery.description || "";
+
+					displayGalleryImage();
+
+					gallery.classList.add("is-open");
+					gallery.setAttribute("aria-hidden", "false");
+					document.body.style.overflow = "hidden";
+					document.body.classList.add("modal-active");
+
+					document.querySelector(".gallery-close").focus();
+				});
+			});
+
+			document.getElementById("gallery-next")
+				.addEventListener("click", function() {
+					if (!currentGallery) return;
+
+					currentImageIndex =
+						(currentImageIndex + 1) %
+						currentGallery.images.length;
+
+					displayGalleryImage();
+				});
+
+			document.getElementById("gallery-prev")
+				.addEventListener("click", function() {
+					if (!currentGallery) return;
+
+					currentImageIndex =
+						(currentImageIndex - 1 +
+						currentGallery.images.length) %
+						currentGallery.images.length;
+
+					displayGalleryImage();
+				});
+
+			document.querySelector(".gallery-close")
+				.addEventListener("click", closeProjectGallery);
+
+			gallery.addEventListener("click", function(event) {
+				if (event.target === gallery)
+					closeProjectGallery();
+			});
+
+			document.addEventListener("keydown", function(event) {
+				if (!gallery.classList.contains("is-open"))
+					return;
+
+				if (event.key === "Escape")
+					closeProjectGallery();
+
+				if (event.key === "ArrowRight")
+					document.getElementById("gallery-next").click();
+
+				if (event.key === "ArrowLeft")
+					document.getElementById("gallery-prev").click();
+
+				// Keep keyboard focus inside the popup.
+				if (event.key === "Tab") {
+					const controls = Array.from(
+						gallery.querySelectorAll("button")
+					);
+					const first = controls[0];
+					const last = controls[controls.length - 1];
+
+					if (event.shiftKey &&
+						document.activeElement === first) {
+						event.preventDefault();
+						last.focus();
+					} else if (!event.shiftKey &&
+							document.activeElement === last) {
+						event.preventDefault();
+						first.focus();
+					}
+				}
+			});
 
 })(jQuery);

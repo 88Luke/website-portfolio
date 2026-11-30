@@ -2038,6 +2038,276 @@ input, select, textarea {
 
 		}
 
+		/* =========================================
+		Custom gallery - Multiverse-style controls
+		========================================= */
+
+		/* Fullscreen gallery overlay */
+		.project-gallery {
+			display: flex;
+			position: fixed;
+			inset: 0;
+
+			width: 100%;
+			height: 100vh;
+			height: 100dvh;
+
+			z-index: 30000;
+
+			background: rgba(0, 0, 0, 0.55);
+			padding: 20px;
+			box-sizing: border-box;
+
+			align-items: center;
+			justify-content: center;
+
+			/* Fade animation */
+			opacity: 0;
+			visibility: hidden;
+			pointer-events: none;
+
+			transition:
+				opacity 0.3s ease,
+				visibility 0.3s ease;
+		}
+
+		/* Gallery visible */
+		.project-gallery.is-open {
+			opacity: 1;
+			visibility: visible;
+			pointer-events: auto;
+		}
+		.gallery-content {
+			position: relative;
+			width: fit-content;
+			max-width: 95vw;
+			max-height: 95vh;
+
+			margin: auto;
+			padding: 0;
+
+			overflow: visible;
+
+			background: transparent;
+			border: none;
+			box-shadow: none;
+			
+			text-align: center;
+			color: white;
+			transform: scale(0.2);
+			opacity: 0;
+
+			transform-origin: center center;
+
+			transition:
+				transform 0.4s ease,
+        		opacity 0.4s ease;
+		}
+
+		.project-gallery.is-open .gallery-content {
+		    transform: scale(1);
+    		opacity: 1;
+		}
+
+		.gallery-content h2 {
+			color: white;
+			margin-bottom: 15px;
+		}
+
+		/* Image and controls share this container */
+		.gallery-image-container {
+			position: relative;
+			display: table;
+			margin: 0 auto;
+			max-width: 100%;
+		}
+
+		/* Image */
+		#gallery-image {
+			display: block;
+			width: auto;
+			height: auto;
+			max-width: 95vw;
+			max-height: 85vh;
+			object-fit: contain;
+			margin: 0;
+			padding: 0;
+		}
+
+		/* Shared button styling */
+		.gallery-close,
+		#gallery-prev,
+		#gallery-next {
+			position: absolute;
+			display: block;
+			z-index: 10;
+
+			background-color: transparent;
+			background-position: center;
+			background-repeat: no-repeat;
+
+			border: 0;
+			border-radius: 0;
+			box-shadow: none;
+
+			padding: 0;
+			min-width: 0;
+
+			font-size: 16px;
+			color: transparent !important;
+
+			cursor: pointer;
+			opacity: 0;
+			transition: opacity 0.2s ease-in-out;
+		}
+
+		/* Close button - original Multiverse icon */
+		.gallery-close {
+			background-image: url("images/close.svg");
+			background-size: 3em;
+
+			width: 5em;
+			height: 5em;
+
+			top: 0;
+			right: 0;
+		}
+
+		/* Previous and next - original Multiverse icons */
+		#gallery-prev,
+		#gallery-next {
+			background-image: url("images/arrow.svg");
+			background-size: 5em;
+
+			width: 6em;
+			height: 8em;
+
+			top: 50%;
+			margin-top: -4em;
+		}
+
+		/* Left arrow */
+		#gallery-prev {
+			left: 0;
+			transform: scaleX(-1);
+		}
+
+		/* Right arrow */
+		#gallery-next {
+			right: 0;
+		}
+
+		/* Original Multiverse hover behavior */
+		.gallery-image-container:hover .gallery-close,
+		.gallery-image-container:hover #gallery-prev,
+		.gallery-image-container:hover #gallery-next {
+			opacity: 0.5;
+		}
+
+		/* Fully visible when hovering over a button */
+		.gallery-image-container .gallery-close:hover,
+		.gallery-image-container #gallery-prev:hover,
+		.gallery-image-container #gallery-next:hover {
+			opacity: 1;
+		}
+
+		.gallery-close,
+		.gallery-close:hover,
+		.gallery-close:focus,
+		.gallery-close:active {
+			background-color: transparent !important;
+			box-shadow: none !important;
+			border: none !important;
+			outline: none;
+		}
+
+		/* Counter beneath the image */
+		.gallery-navigation {
+			display: flex;
+			justify-content: center;
+			margin-top: 15px;
+		}
+
+		#gallery-counter {
+			color: white;
+			font-size: 0.9em;
+		}
+
+		/* Touchscreen devices */
+		@media (hover: none) {
+			.gallery-close,
+			#gallery-prev,
+			#gallery-next {
+				opacity: 0.8;
+			}
+		}
+		/* Gallery caption - Multiverse style */
+
+		.gallery-caption {
+			position: absolute;
+			bottom: 0;
+			left: 0;
+
+			width: 100%;
+			padding: 2em 2em 0.75em 2em;
+
+			background: linear-gradient(
+				to top,
+				rgba(16, 16, 16, 0.75) 0%,
+				rgba(16, 16, 16, 0) 100%
+			);
+
+			text-align: left;
+			z-index: 3;
+
+			pointer-events: none;
+		}
+
+		/* Title directly above description */
+		.gallery-content .gallery-caption h2 {
+			display: block;
+			position: static;
+
+			color: white;
+			font-size: 1.25em;
+			line-height: 1.3;
+
+			margin: 0 0 0.35em 0;
+			padding: 0;
+		}
+
+		/* Description */
+		.gallery-caption p {
+			color: white;
+			font-size: 0.9em;
+			line-height: 1.5;
+
+			margin: 0;
+			padding: 0;
+		}
+
+		/* Hide bottom navigation bar when project gallery opens */
+		body.modal-active #header {
+			opacity: 0;
+			visibility: hidden;
+			pointer-events: none;
+		}
+
+		#gallery-video {
+			display: block;
+
+			width: 80vw;
+			max-width: 1200px;
+
+			height: auto;
+			max-height: 85vh;
+
+			aspect-ratio: 16 / 9;
+			object-fit: contain;
+
+			background-color: #000;
+		}
+
 /* Footer */
 
 	#footer .copyright {
